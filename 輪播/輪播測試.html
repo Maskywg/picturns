@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖片輪播</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .carousel-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem; /* 圓角 */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* 陰影 */
+            width: 90%;
+            max-width: 800px;
+        }
+        .carousel-slides {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            width: 100%;
+        }
+        .carousel-slide {
+            flex-shrink: 0;
+            width: 100%;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .carousel-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            cursor: pointer;
+            z-index: 10;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            border-radius: 9999px; /* 圓形按鈕 */
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        .carousel-button:hover {
+            opacity: 1;
+        }
+        #prevBtn {
+            left: 1rem;
+        }
+        #nextBtn {
+            right: 1rem;
+        }
+        .indicators {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+        }
+        .indicator {
+            width: 10px;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .indicator.active {
+            background-color: white;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="carousel-container">
+        <!-- 輪播圖片容器 -->
+        <div class="carousel-slides" id="slides">
+            <!-- 確認圖片路徑是 images/hero_01.jpg, images/hero_02.jpg, images/hero_03.JPG -->
+            <div class="carousel-slide"><img src="images/hero_01.jpg" alt="圖片 1"></div>
+            <div class="carousel-slide"><img src="images/hero_02.jpg" alt="圖片 2"></div>
+            <div class="carousel-slide"><img src="images/hero_03.JPG" alt="圖片 3"></div>
+        </div>
+
+        <!-- 前一個按鈕 -->
+        <button id="prevBtn" class="carousel-button">❮</button>
+        <!-- 下一個按鈕 -->
+        <button id="nextBtn" class="carousel-button">❯</button>
+
+        <!-- 指示器 -->
+        <div class="indicators" id="indicators"></div>
+    </div>
+
+    <script>
+        // JavaScript 程式碼
+        document.addEventListener('DOMContentLoaded', () => {
+            const slidesContainer = document.getElementById('slides');
+            const slides = document.querySelectorAll('.carousel-slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicatorsContainer = document.getElementById('indicators');
+
+            let currentIndex = 0;
+            const totalSlides = slides.length;
+            let autoSlideInterval;
+
+            // 建立指示器
+            function createIndicators() {
+                indicatorsContainer.innerHTML = ''; // 清空現有的指示器
+                slides.forEach((_, index) => {
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('indicator');
+                    if (index === 0) {
+                        indicator.classList.add('active');
+                    }
+                    indicator.addEventListener('click', () => {
+                        goToSlide(index);
+                        resetAutoSlide(); // 當手動點擊時，重設自動輪播計時器
+                    });
+                    indicatorsContainer.appendChild(indicator);
+                });
+            }
+
+            // 更新輪播圖位置和指示器狀態
+            function updateCarousel() {
+                const offset = -currentIndex * 100;
+                slidesContainer.style.transform = `translateX(${offset}%)`;
+                updateIndicators();
+            }
+
+            // 更新指示器狀態
+            function updateIndicators() {
+                const indicators = document.querySelectorAll('.indicator');
+                indicators.forEach((indicator, index) => {
+                    if (index === currentIndex) {
+                        indicator.classList.add('active');
+                    } else {
+                        indicator.classList.remove('active');
+                    }
+                });
+            }
+
+            // 前往指定投影片
+            function goToSlide(index) {
+                currentIndex = index;
+                updateCarousel();
+            }
+
+            // 自動輪播功能
+            function autoSlide() {
+                currentIndex = (currentIndex + 1) % totalSlides;
+                updateCarousel();
+            }
+
+            // 重設自動輪播計時器
+            function resetAutoSlide() {
+                clearInterval(autoSlideInterval);
+                autoSlideInterval = setInterval(autoSlide, 3000); // 每3秒切換一次
+            }
+
+            // 事件監聽
+            nextBtn.addEventListener('click', () => {
+                goToSlide((currentIndex + 1) % totalSlides);
+                resetAutoSlide();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                goToSlide((currentIndex - 1 + totalSlides) % totalSlides);
+                resetAutoSlide();
+            });
+
+            // 初始化輪播圖和自動輪播
+            createIndicators();
+            updateCarousel();
+            resetAutoSlide();
+        });
+    </script>
+</body>
+</html>
